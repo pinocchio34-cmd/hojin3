@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>우당탕탕 우정여행 정산앱</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+        body { font-family: 'Pretendard', sans-serif; }
+        .handwriting { font-family: 'Pretendard', sans-serif; /* 필요시 손글씨 폰트로 변경 가능 */ }
+    </style>
+</head>
+<body class="bg-blue-50 text-gray-800 pb-20 min-h-screen">
+
+    <header class="bg-white rounded-b-3xl shadow-sm px-6 pt-12 pb-8 relative overflow-hidden">
+        <div class="absolute top-0 left-0 w-full h-3 bg-gradient-to-r from-blue-400 via-blue-300 to-sky-300"></div>
+        <div class="max-w-md mx-auto">
+            <div class="flex items-center justify-center space-x-2 mb-2">
+                <span class="text-3xl">☀️</span>
+                <h1 class="text-2xl font-black text-blue-600 tracking-tight text-center">우당탕탕 우정여행</h1>
+            </div>
+            
+            <div class="flex flex-col space-y-2 mt-6 text-sm text-gray-600 bg-gray-50 p-4 rounded-2xl border border-gray-100">
+                <div class="flex items-center">
+                    <i data-lucide="calendar" class="w-4 h-4 mr-2 text-blue-500"></i>
+                    <span>2026년 6월 6일</span>
+                </div>
+                <div class="flex items-center">
+                    <i data-lucide="map-pin" class="w-4 h-4 mr-2 text-green-500"></i>
+                    <span>고흥 나로도 일대</span>
+                </div>
+                <div class="flex items-start">
+                    <i data-lucide="users" class="w-4 h-4 mr-2 text-red-400 mt-0.5"></i>
+                    <span class="leading-tight flex-1" id="friendsListText">
+                        </span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-md mx-auto px-4 mt-6 space-y-6">
+        
+        <section class="bg-white rounded-3xl shadow-md p-6 border-2 border-blue-100 relative overflow-hidden">
+            <div class="absolute -right-6 -top-6 text-blue-50 opacity-50">
+                <i data-lucide="receipt" class="w-24 h-24"></i>
+            </div>
+            <h2 class="text-lg font-bold text-gray-700 mb-4 flex items-center relative z-10">
+                <i data-lucide="wallet" class="w-5 h-5 mr-2 text-blue-500"></i> 정산 현황
+            </h2>
+            
+            <div class="space-y-4 relative z-10">
+                <div class="flex justify-between items-end border-b border-gray-100 pb-2">
+                    <span class="text-gray-500 font-medium">총 지출 금액</span>
+                    <span class="text-2xl font-bold text-gray-800" id="totalAmount">0원</span>
+                </div>
+                
+                <div class="flex justify-between items-end pt-2">
+                    <span class="text-blue-600 font-bold">1인당 입금액</span>
+                    <span class="text-3xl font-black text-red-500" id="perPersonAmount">0원</span>
+                </div>
+            </div>
+
+            <div class="mt-6 bg-blue-50 p-4 rounded-xl flex items-center justify-between border border-blue-100 relative z-10">
+                <div>
+                    <p class="text-xs text-blue-500 font-semibold mb-1">총무 호진이 통장</p>
+                    <p class="font-bold text-gray-700" id="accountInfoText"></p>
+                </div>
+                <button onclick="copyAccount()" class="p-2 bg-white rounded-lg shadow-sm border border-blue-100 text-blue-600 hover:bg-blue-600 hover:text-white transition-colors">
+                    <i data-lucide="copy" class="w-5 h-5" id="copyIcon"></i>
+                </button>
+            </div>
+        </section>
+
+        <section class="bg-white rounded-3xl shadow-sm p-6">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-lg font-bold text-gray-700 flex items-center">
+                    <i data-lucide="users" class="w-5 h-5 mr-2 text-blue-500"></i> 입금 확인
+                </h2>
+                <span class="text-sm bg-blue-100 text-blue-600 px-3 py-1 rounded-full font-bold" id="paymentProgress">
+                    0 / 7 명 완료
+                </span>
+            </div>
+            <div class="grid grid-cols-2 gap-3" id="paymentGrid">
+                </div>
+        </section>
+
+        <section class="bg-white rounded-3xl shadow-sm p-6">
+            <h2 class="text-lg font-bold text-gray-700 mb-4">새로운 지출 추가</h2>
+            <form onsubmit="addExpense(event)" class="space-y-3">
+                <div>
+                    <input type="text" id="expenseTitle" placeholder="어디에 썼나요? (예: 바베큐 장보기)" class="w-full px-4 py-3 rounded-xl bg-gray-50 border border-gray-200 focus:ring-2 focus:ring-blue-400 focus:border-transparent outline-none transition-all" required>
+                </div>
+                <div class="flex space-x-2">
+                    <div class="relative flex-1">
+                        <input type="number" id="expenseAmount" placeholder="금액" class="w-full px-4 py-3 rounded-xl bg-gray-50 border border-gray-200 focus:ring-2 focus:ring-blue-400 focus:border-transparent outline-none transition-all pr-8" required>
+                        <span class="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400">원</span>
+                    </div>
+                    <button type="submit" class="bg-blue-500 text-white px-5 rounded-xl font-bold hover:bg-blue-600 transition-colors flex items-center shadow-md">
+                        <i data-lucide="plus" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <section class="bg-white rounded-3xl shadow-sm p-6">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-lg font-bold text-gray-700">상세 내역</h2>
+                <span class="text-sm bg-blue-100 text-blue-600 px-2 py-1 rounded-full font-semibold" id="expenseCount">
+                    총 0건
+                </span>
+            </div>
+            <ul class="space-y-3" id="expenseList">
+                </ul>
+        </section>
+
+        <div class="text-center mt-8 pb-8">
+            <p class="text-blue-400 font-medium text-sm handwriting italic">
+                "예쁜 바다, 맛있는 음식,<br>우리 우정은 무한대! 💙"
+            </p>
+        </div>
+    </main>
+
+    <script>
+        // 기본 데이터 설정
+        const friends = ['희권', '경현', '진성', '호진', '선형', '현성', '진기'];
+        const accountInfo = '농협 635-12-025664 김호진';
+        
+        // 로컬 스토리지에서 데이터 불러오기 (없으면 빈 배열/객체)
+        let expenses = JSON.parse(localStorage.getItem('travelExpenses')) || [];
+        let paymentStatus = JSON.parse(localStorage.getItem('travelPaymentStatus')) || {};
+
+        // 초기화 함수
+        function init() {
+            document.getElementById('friendsListText').innerHTML = `${friends.join(' · ')} <br><span class="text-xs text-gray-400">(총 ${friends.length}명)</span>`;
+            document.getElementById('accountInfoText').innerText = accountInfo;
+            
+            lucide.createIcons();
+            updateUI();
+        }
+
+        // 화면 업데이트 함수
+        function updateUI() {
+            // 1. 금액 계산
+            const total = expenses.reduce((sum, exp) => sum + exp.amount, 0);
+            const perPerson = Math.ceil(total / friends.length);
+
+            document.getElementById('totalAmount').innerText = total.toLocaleString() + '원';
+            document.getElementById('perPersonAmount').innerText = perPerson.toLocaleString() + '원';
+
+            // 2. 입금 현황 렌더링
+            const paidCount = friends.filter(f => paymentStatus[f]).length;
+            document.getElementById('paymentProgress').innerText = `${paidCount} / ${friends.length} 명 완료`;
+
+            const gridHtml = friends.map(friend => {
+                const isPaid = paymentStatus[friend];
+                const btnClass = isPaid 
+                    ? 'bg-blue-50 border-blue-200 text-blue-700' 
+                    : 'bg-gray-50 border-gray-100 text-gray-500';
+                const icon = isPaid 
+                    ? `<i data-lucide="check-circle" class="w-5 h-5 text-blue-500"></i>` 
+                    : `<i data-lucide="circle" class="w-5 h-5 text-gray-300"></i>`;
+                
+                return `
+                    <button onclick="togglePayment('${friend}')" class="flex items-center justify-between p-3 rounded-xl border-2 transition-all ${btnClass}">
+                        <span class="font-bold">${friend}</span>
+                        ${icon}
+                    </button>
+                `;
+            }).join('');
+            document.getElementById('paymentGrid').innerHTML = gridHtml;
+
+            // 3. 지출 내역 렌더링
+            document.getElementById('expenseCount').innerText = `총 ${expenses.length}건`;
+            
+            if (expenses.length === 0) {
+                document.getElementById('expenseList').innerHTML = `
+                    <div class="text-center py-10 text-gray-400">
+                        <i data-lucide="receipt" class="w-12 h-12 mx-auto mb-2 opacity-20"></i>
+                        <p>아직 등록된 지출 내역이 없습니다.<br>즐거운 여행 되세요! 🌊</p>
+                    </div>
+                `;
+            } else {
+                const listHtml = expenses.map(expense => {
+                    const dateStr = new Date(expense.id).toLocaleString('ko-KR', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+                    return `
+                        <li class="flex justify-between items-center p-4 rounded-2xl border border-gray-100 bg-white">
+                            <div class="flex-1">
+                                <p class="font-bold text-gray-700">${expense.title}</p>
+                                <p class="text-xs text-gray-400 mt-1">${dateStr}</p>
+                            </div>
+                            <div class="flex items-center space-x-3">
+                                <span class="font-bold text-gray-800">${expense.amount.toLocaleString()}원</span>
+                                <button onclick="deleteExpense(${expense.id})" class="p-1.5 text-gray-300 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </li>
+                    `;
+                }).join('');
+                document.getElementById('expenseList').innerHTML = listHtml;
+            }
+
+            // 아이콘 다시 렌더링 (동적 생성된 HTML을 위해)
+            lucide.createIcons();
+
+            // 로컬 스토리지에 저장 (브라우저를 껐다 켜도 유지됨)
+            localStorage.setItem('travelExpenses', JSON.stringify(expenses));
+            localStorage.setItem('travelPaymentStatus', JSON.stringify(paymentStatus));
+        }
+
+        // 지출 추가
+        function addExpense(event) {
+            event.preventDefault();
+            const titleInput = document.getElementById('expenseTitle');
+            const amountInput = document.getElementById('expenseAmount');
+            
+            const newExpense = {
+                id: Date.now(),
+                title: titleInput.value,
+                amount: parseInt(amountInput.value, 10)
+            };
+
+            // 최신 항목이 위로 오도록 배열 맨 앞에 추가
+            expenses.unshift(newExpense);
+            
+            titleInput.value = '';
+            amountInput.value = '';
+            updateUI();
+        }
+
+        // 지출 삭제
+        function deleteExpense(id) {
+            if(confirm("정말 이 내역을 삭제하시겠습니까?")) {
+                expenses = expenses.filter(exp => exp.id !== id);
+                updateUI();
+            }
+        }
+
+        // 입금 상태 토글
+        function togglePayment(friend) {
+            paymentStatus[friend] = !paymentStatus[friend];
+            updateUI();
+        }
+
+        // 계좌번호 복사
+        function copyAccount() {
+            navigator.clipboard.writeText(accountInfo).then(() => {
+                const icon = document.getElementById('copyIcon');
+                icon.setAttribute('data-lucide', 'check');
+                lucide.createIcons();
+                
+                setTimeout(() => {
+                    icon.setAttribute('data-lucide', 'copy');
+                    lucide.createIcons();
+                }, 2000);
+            }).catch(err => {
+                alert("복사에 실패했습니다.");
+            });
+        }
+
+        // 앱 실행
+        init();
+    </script>
+</body>
+</html>
